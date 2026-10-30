@@ -15,7 +15,7 @@ class MovimientoController extends Controller
     //Historial con filtros por prodcuto y tipo
     public function index(Request $request)
     {
-        $movimientos = Movimiento::with(['producto', 'usuario', 'movimientoRevertido'])
+        $movimientos = Movimiento::with(['producto', 'usuario', 'movimientoRevertido','reversion'])
             ->when($request->producto_id, fn ($q, $id) => $q->where('producto_id', $id))
             ->when($request->tipo, fn ($q, $t) => $q->where('tipo', $t))
             ->latest()

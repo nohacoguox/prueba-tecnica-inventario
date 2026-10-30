@@ -28,7 +28,12 @@ export default function Index({ productos, filtros }: { productos: { data: Produ
                                 <td>{p.nombre}</td>
                                 <td className="font-bold">{p.stock_actual}</td>
                                 <td>{p.activo ? 'Activo' : 'Inactivo'}</td>
-                                <td><button onClick={() => router.patch(`/productos/${p.id}/estado`)} className="text-sm underline">{p.activo ? 'Desactivar' : 'Activar'}</button></td>
+                                <td className="flex gap-2 items-center py-2">
+                                    <input type="number" min="1" id={`cant-${p.id}`} placeholder="Cant." className="border rounded px-2 py-1 w-20" />
+                                    <button onClick={() => { const c = (document.getElementById(`cant-${p.id}`) as HTMLInputElement).value; router.post(`/productos/${p.id}/entrada`, { cantidad: c }); }} className="text-sm underline text-green-600">+Entrada</button>
+                                    <button onClick={() => { const c = (document.getElementById(`cant-${p.id}`) as HTMLInputElement).value; router.post(`/productos/${p.id}/salida`, { cantidad: c }); }} className="text-sm underline text-red-600">-Salida</button>
+                                    <button onClick={() => router.patch(`/productos/${p.id}/estado`)} className="text-sm underline">{p.activo ? 'Desactivar' : 'Activar'}</button>
+                                </td>
                             </tr>
                         ))}
                     </tbody>
