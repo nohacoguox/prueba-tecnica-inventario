@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Http\Requests\CrearProductoRequest;
 use App\Models\Producto;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,7 +19,7 @@ class ProductoController extends Controller
         ->paginate(15)
         ->withQueryString();
         
-        return Inertia::render('productos/index', [
+        return Inertia::render('Productos/Index', [
             'productos' => $productos,
             'filtros' => $request->only('busqueda')
         ]);
