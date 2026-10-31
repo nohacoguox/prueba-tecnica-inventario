@@ -1,11 +1,30 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 type Producto = { id: number; codigo: string; nombre: string; activo: boolean; stock_actual: number };
 
 export default function Index({ productos, filtros }: { productos: { data: Producto[] }; filtros: { busqueda?: string } }) {
     const form = useForm({ codigo: '', nombre: '', activo: true });
     const [busqueda, setBusqueda] = useState(filtros.busqueda ?? '');
+    const { errors } = usePage().props;
+    const [pendiente, setPendiente] = useState<{ p: Producto; tipo: 'entrada' | 'salida'; c: number } | null>(null);
+
+    const mover = (p: Producto, tipo: 'entrada' | 'salida') => {
+        const input = document.getElementById(`cant-${p.id}`) as HTMLInputElement;
+        const c = Number(input.value);
+        if (!c || c < 1) return;
+        setPendiente({ p, tipo, c });
+    };
+
+    const confirmar = () => {
+        if (!pendiente) return;
+        const input = document.getElementById(`cant-${pendiente.p.id}`) as HTMLInputElement;
+        router.post(`/productos/${pendiente.p.id}/${pendiente.tipo}`, { cantidad: pendiente.c }, {
+            onSuccess: () => { setPendiente(null); input.value = ''; },
+        });
+    };
 
     return (
         <>
@@ -19,6 +38,7 @@ export default function Index({ productos, filtros }: { productos: { data: Produ
                 </form>
                 {form.errors.codigo && <p className="text-red-500 text-sm">{form.errors.codigo}</p>}
                 <input placeholder="Buscar..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && router.get('/productos', { busqueda })} className="border rounded px-3 py-2 w-full" />
+                {Object.values(errors).map((e, i) => <p key={i} className="text-red-500 text-sm">{e}</p>)}
                 <table className="w-full border-collapse">
                     <thead><tr className="text-left border-b"><th className="py-2">Código</th><th>Nombre</th><th>Stock</th><th>Estado</th><th></th></tr></thead>
                     <tbody>
@@ -30,8 +50,8 @@ export default function Index({ productos, filtros }: { productos: { data: Produ
                                 <td>{p.activo ? 'Activo' : 'Inactivo'}</td>
                                 <td className="flex gap-2 items-center py-2">
                                     <input type="number" min="1" id={`cant-${p.id}`} placeholder="Cant." className="border rounded px-2 py-1 w-20" />
-                                    <button onClick={() => { const c = (document.getElementById(`cant-${p.id}`) as HTMLInputElement).value; router.post(`/productos/${p.id}/entrada`, { cantidad: c }); }} className="text-sm underline text-green-600">+Entrada</button>
-                                    <button onClick={() => { const c = (document.getElementById(`cant-${p.id}`) as HTMLInputElement).value; router.post(`/productos/${p.id}/salida`, { cantidad: c }); }} className="text-sm underline text-red-600">-Salida</button>
+                                    <button onClick={() => mover(p, 'entrada')} className="text-sm underline text-green-600">+Entrada</button>
+                                    <button onClick={() => mover(p, 'salida')} className="text-sm underline text-red-600">-Salida</button>
                                     <button onClick={() => router.patch(`/productos/${p.id}/estado`)} className="text-sm underline">{p.activo ? 'Desactivar' : 'Activar'}</button>
                                 </td>
                             </tr>
@@ -39,6 +59,21 @@ export default function Index({ productos, filtros }: { productos: { data: Produ
                     </tbody>
                 </table>
             </div>
+
+            <Dialog open={!!pendiente} onOpenChange={() => setPendiente(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Confirmar {pendiente?.tipo === 'entrada' ? 'entrada' : 'salida'}</DialogTitle>
+                        <DialogDescription>
+                            {pendiente && `${pendiente.c} unidades — ${pendiente.p.nombre}: stock ${pendiente.p.stock_actual} → ${pendiente.p.stock_actual + (pendiente.tipo === 'entrada' ? pendiente.c : -pendiente.c)}`}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setPendiente(null)}>Cancelar</Button>
+                        <Button onClick={confirmar}>Confirmar</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

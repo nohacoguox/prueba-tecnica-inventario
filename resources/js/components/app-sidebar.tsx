@@ -22,6 +22,16 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
+    {
+        title: 'Productos',
+        href: '/productos',
+        icon: LayoutGrid,
+    },
+    {
+        title: 'Movimientos',
+        href: '/movimientos',
+        icon: LayoutGrid,
+    },
 ];
 
 const footerNavItems: NavItem[] = [
