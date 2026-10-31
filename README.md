@@ -8,6 +8,7 @@ Laravel 13 + React (Inertia) + PostgreSQL 18 en Docker.
 
 La app migra y siembra sola al arrancar. → http://localhost:9200
 Demo: demo@inventario.test / demo1234
+(o registra tu propio usuario — entra sin verificación de email se desactivó)
 
 ## Desarrollo local
 

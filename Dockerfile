@@ -11,12 +11,13 @@ COPY --from=node:24-bookworm /usr/local /usr/local
 WORKDIR /app
 
 COPY composer.json composer.lock ./
-RUN composer install --no-interaction --prefer-dist
+RUN composer install --no-interaction --prefer-dist --no-scripts
 
 COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
+RUN composer dump-autoload && php artisan package:discover
 RUN npm run build
 
 FROM php:8.4-cli-bookworm

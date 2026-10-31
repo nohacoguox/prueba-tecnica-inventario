@@ -7,6 +7,7 @@ use App\Models\Movimiento;
 use App\Models\Producto;
 use App\Models\User;
 use App\Services\InventarioService;
+use Illuminate\Support\Facades\Auth;
 
 class InventarioSeeder extends Seeder
 {
@@ -17,7 +18,7 @@ class InventarioSeeder extends Seeder
     {
         $user = User::firstOrCreate(
             ['email' => 'demo@inventario.test'],
-            ['name' => 'Demo Inventario', 'password' => bcrypt('demo1234'), 'email_verified_at' => now()]
+            ['name' => 'Demo Inventario', 'password' => ('demo1234'), 'email_verified_at' => now()]
         );
 
         $p1 = Producto::firstOrCreate(['codigo' => 'ESC-001'], ['nombre' => 'Escritorio grande']);
@@ -26,7 +27,7 @@ class InventarioSeeder extends Seeder
 
         if (Movimiento::count() === 0) {
             $service = app(InventarioService::class);
-            auth()->login($user);
+            Auth::login($user);
             $service->registrarEntrada($p1, 50, 'Compra inicial');
             $service->registrarSalida($p1, 10, 'Venta cliente A');
             $service->registrarEntrada($p2, 30, 'Compra inicial');
